@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tower Vinyl × Starbucks — 提案簡報</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #0D0D0D;
+  --espresso: #1A0E06;
+  --amber: #C8922A;
+  --cream: #F5EDD6;
+  --green: #2E4A3E;
+  --green-light: #3D6B57;
+  --muted: #8A7F72;
+  --white: #FDFAF5;
+}
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'Inter', sans-serif; background: var(--black); color: var(--cream); }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .85rem 2.5rem;
+  background: rgba(13,13,13,.93);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(200,146,42,.15);
+}
+.topbar-logo { display: flex; align-items: center; gap: .7rem; flex-shrink: 0; }
+.topbar-logo svg { width: 26px; height: 26px; animation: spin 10s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.logo-text { font-family: 'DM Mono', monospace; font-size: .72rem; color: var(--amber); letter-spacing: .1em; }
+.slide-tabs { display: flex; gap: .2rem; flex-wrap: nowrap; overflow-x: auto; }
+.tab-btn {
+  background: none; border: none; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: .67rem;
+  letter-spacing: .07em; color: var(--muted);
+  padding: .38rem .8rem; border-radius: 2px;
+  transition: color .2s, background .2s; white-space: nowrap;
+}
+.tab-btn:hover { color: var(--cream); }
+.tab-btn.active { color: var(--black); background: var(--amber); }
+.nav-arrows { display: flex; gap: .4rem; flex-shrink: 0; }
+.arrow-btn {
+  background: rgba(200,146,42,.1); border: 1px solid rgba(200,146,42,.25);
+  color: var(--amber); width: 32px; height: 32px;
+  border-radius: 2px; cursor: pointer; font-size: .95rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.arrow-btn:hover { background: rgba(200,146,42,.25); }
+.arrow-btn:disabled { opacity: .3; cursor: default; }
+
+/* ── PROGRESS ── */
+.progress-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; height: 3px; background: rgba(200,146,42,.1); }
+.progress-fill { height: 100%; background: var(--amber); transition: width .4s ease; }
+.slide-counter { position: fixed; bottom: 10px; right: 2.5rem; z-index: 200; font-family: 'DM Mono', monospace; font-size: .62rem; color: var(--muted); letter-spacing: .08em; }
+
+/* ── DECK & SLIDES ── */
+.deck { width: 100vw; height: 100vh; position: relative; }
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transition: opacity .45s ease, transform .45s ease;
+  transform: translateX(50px);
+  overflow-y: auto;
+}
+.slide.active { opacity: 1; pointer-events: all; transform: translateX(0); }
+.slide.exit-left { opacity: 0; transform: translateX(-50px); }
+
+/* ── LAYOUT HELPERS ── */
+.slide-body { flex: 1; padding: 5.5rem 2.8rem 3rem; max-width: 1120px; margin: 0 auto; width: 100%; }
+.eyebrow { font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--amber); margin-bottom: .5rem; }
+.slide-title { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.8vw, 3rem); font-weight: 900; color: var(--white); line-height: 1.1; margin-bottom: .8rem; }
+.slide-title em { font-style: italic; color: var(--amber); }
+.slide-lead { font-size: .95rem; color: var(--muted); max-width: 680px; line-height: 1.82; margin-bottom: 2rem; }
+.divrow { width: 100%; height: 1px; background: rgba(200,146,42,.12); margin: 1.8rem 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+.three-col { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+.four-col { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+.section-hed { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--white); margin-bottom: .9rem; font-weight: 700; }
+
+/* ── CARDS ── */
+.card {
+  background: rgba(13,13,13,.7);
+  border: 1px solid rgba(200,146,42,.1);
+  padding: 1.6rem 1.5rem;
+  transition: background .2s, border-color .2s;
+}
+.card:hover { background: rgba(46,74,62,.18); border-color: rgba(200,146,42,.3); }
+.card-num { font-family: 'Playfair Display', serif; font-style: italic; font-size: 2.8rem; color: rgba(200,146,42,.15); line-height: 1; margin-bottom: .4rem; }
+.card h3 { font-size: .92rem; font-weight: 600; color: var(--white); margin-bottom: .5rem; }
+.card p { font-size: .83rem; color: var(--muted); line-height: 1.72; }
+.card .tag { font-family: 'DM Mono', monospace; font-size: .65rem; color: var(--green-light); letter-spacing: .08em; margin-bottom: .4rem; }
+
+/* ── STAT ROW ── */
+.stat-row { display: flex; gap: 2.5rem; flex-wrap: wrap; margin-bottom: 1.8rem; }
+.stat-num { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--amber); line-height: 1; }
+.stat-label { font-size: .75rem; color: var(--muted); margin-top: .2rem; line-height: 1.4; }
+
+/* ── CALLOUT BOX ── */
+.callout {
+  border-left: 3px solid var(--amber);
+  padding: 1.2rem 1.6rem;
+  background: rgba(200,146,42,.06);
+  margin-bottom: 1.4rem;
+}
+.callout h4 { font-family: 'Playfair Display', serif; font-size: .98rem; color: var(--amber); margin-bottom: .35rem; }
+.callout p { font-size: .85rem; color: var(--cream); line-height: 1.75; }
+.callout.green { border-left-color: var(--green-light); background: rgba(46,74,62,.15); }
+.callout.green h4 { color: var(--green-light); }
+
+/* ── PAIN LIST ── */
+.pain-item {
+  display: flex; gap: .8rem; padding: .85rem 1rem;
+  background: rgba(255,255,255,.03); border-left: 2px solid var(--amber);
+  margin-bottom: .6rem;
+}
+.pain-icon { flex-shrink: 0; font-size: 1rem; }
+.pain-item p { font-size: .83rem; color: var(--cream); line-height: 1.65; }
+.pain-item strong { color: var(--amber); }
+
+/* ── VALIDATION GRID ── */
+.val-box { background: rgba(46,74,62,.18); border: 1px solid rgba(46,74,62,.45); padding: 1.4rem; }
+.val-box h3 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--green-light); margin-bottom: 1rem; }
+.val-methods { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.val-m h4 { font-size: .82rem; font-weight: 600; color: var(--cream); margin-bottom: .3rem; }
+.val-m p { font-size: .78rem; color: var(--muted); line-height: 1.6; }
+
+/* ── FEATURE TABLE ── */
+.feature-table { width: 100%; border-collapse: collapse; }
+.feature-table th { text-align: left; font-family: 'DM Mono', monospace; font-size: .68rem; letter-spacing: .1em; color: var(--amber); padding: .5rem .9rem; border-bottom: 1px solid rgba(200,146,42,.2); }
+.feature-table td { padding: .85rem .9rem; font-size: .83rem; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.05); color: var(--cream); }
+.feature-table tr:last-child td { border-bottom: none; }
+.feature-table tr:hover td { background: rgba(255,255,255,.025); }
+.feat-name { font-weight: 600; color: var(--white); white-space: nowrap; }
+.feat-pain { color: var(--muted); font-size: .78rem; }
+.feat-badge { display: inline-block; padding: .16rem .5rem; font-family: 'DM Mono', monospace; font-size: .64rem; background: rgba(200,146,42,.15); color: var(--amber); }
+.feat-badge.p2 { background: rgba(46,74,62,.3); color: var(--green-light); }
+
+/* ── PERCEPTUAL MAP ── */
+.map-container { position: relative; width: 100%; aspect-ratio: 1; background: rgba(255,255,255,.025); border: 1px solid rgba(200,146,42,.15); }
+.map-axis-h, .map-axis-v { position: absolute; background: rgba(200,146,42,.2); }
+.map-axis-h { left: 0; right: 0; top: 50%; height: 1px; }
+.map-axis-v { top: 0; bottom: 0; left: 50%; width: 1px; }
+.map-lbl { position: absolute; font-family: 'DM Mono', monospace; font-size: .58rem; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.map-dot { position: absolute; border-radius: 50%; transform: translate(-50%,-50%); }
+.map-dot.hero { width: 14px; height: 14px; background: var(--amber); }
+.map-dot.other { width: 9px; height: 9px; background: var(--green-light); opacity: .7; }
+.dot-lbl { position: absolute; font-size: .66rem; white-space: nowrap; transform: translate(-50%, calc(-50% - 12px)); color: var(--cream); font-weight: 500; }
+.dot-lbl.hero { color: var(--amber); font-weight: 700; }
+
+/* ── KPI CARDS ── */
+.kpi-card { background: rgba(0,0,0,.4); border: 1px solid rgba(200,146,42,.15); padding: 1.2rem; text-align: center; }
+.kpi-num { font-family: 'Playfair Display', serif; font-size: 1.9rem; color: var(--amber); }
+.kpi-label { font-size: .72rem; color: var(--muted); margin-top: .2rem; line-height: 1.4; }
+
+/* ── METRIC ITEMS ── */
+.metric-box h3 { font-family: 'DM Mono', monospace; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--green-light); margin-bottom: .9rem; border-bottom: 1px solid rgba(46,74,62,.4); padding-bottom: .5rem; }
+.metric-item { display: flex; gap: .6rem; margin-bottom: .65rem; align-items: flex-start; }
+.metric-item::before { content: '→'; color: var(--amber); flex-shrink: 0; margin-top: .14rem; font-size: .82rem; }
+.metric-item p { font-size: .82rem; color: var(--cream); line-height: 1.6; }
+.metric-item strong { color: var(--amber); }
+
+/* ── TIMELINE ── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: grid; grid-template-columns: 90px 1px 1fr; gap: 0 1.2rem; }
+.tl-time { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--amber); text-align: right; padding: .5rem 0; }
+.tl-line { position: relative; }
+.tl-line::before { content: ''; position: absolute; top: .65rem; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.tl-line::after { content: ''; position: absolute; top: 1.1rem; bottom: 0; left: 50%; transform: translateX(-50%); width: 1px; background: rgba(200,146,42,.25); }
+.tl-item:last-child .tl-line::after { display: none; }
+.tl-content { padding: .3rem 0 1.4rem; }
+.tl-content h4 { font-size: .9rem; font-weight: 600; color: var(--white); margin-bottom: .3rem; }
+.tl-content p { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+
+/* ── SCENARIO CARD ── */
+.scenario { display: flex; gap: 1rem; padding: 1.2rem; background: rgba(255,255,255,.03); border: 1px solid rgba(200,146,42,.1); margin-bottom: .7rem; align-items: flex-start; }
+.scenario-icon { font-size: 1.6rem; flex-shrink: 0; }
+.scenario h4 { font-size: .9rem; font-weight: 600; color: var(--white); margin-bottom: .3rem; }
+.scenario p { font-size: .8rem; color: var(--muted); line-height: 1.65; }
+
+/* ── QUOTE ── */
+.vision-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.1rem, 2vw, 1.55rem); color: var(--cream); line-height: 1.55; border-top: 1px solid rgba(200,146,42,.3); padding-top: 1.6rem; margin-bottom: 2rem; max-width: 820px; }
+
+/* ── SLIDE 0: COVER ── */
+#s0 {
+  background: radial-gradient(ellipse 70% 70% at 80% 50%, rgba(46,74,62,.35) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 60% at 20% 80%, rgba(200,146,42,.08) 0%, transparent 60%),
+              var(--black);
+  justify-content: center; align-items: center;
+}
+.cover-inner { max-width: 1120px; width: 100%; padding: 2rem 2.8rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.cover-eyebrow { font-family: 'DM Mono', monospace; font-size: .72rem; letter-spacing: .2em; color: var(--amber); text-transform: uppercase; margin-bottom: .8rem; }
+.cover-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 900; color: var(--white); line-height: 1.04; }
+.cover-title em { font-style: italic; color: var(--amber); }
+.cover-sub { margin-top: 1.2rem; font-size: .98rem; color: var(--muted); line-height: 1.82; max-width: 420px; }
+.cover-meta { margin-top: 1.8rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.meta-pill { font-family: 'DM Mono', monospace; font-size: .68rem; letter-spacing: .08em; color: var(--muted); padding: .3rem .8rem; border: 1px solid rgba(200,146,42,.2); }
+.cover-cta { margin-top: 2rem; }
+.btn-start {
+  background: var(--amber); color: var(--black);
+  border: none; cursor: pointer;
+  padding: .9rem 2.2rem; font-size: .9rem; font-weight: 600;
+  letter-spacing: .06em; border-radius: 2px;
+  transition: background .2s, transform .15s;
+  display: inline-flex; align-items: center; gap: .5rem;
+}
+.btn-start:hover { background: #e0a830; transform: translateY(-2px); }
+.vinyl-wrap { display: flex; justify-content: center; align-items: center; }
+.vinyl-disc {
+  width: min(360px, 80vw); height: min(360px, 80vw);
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #111 0%, #111 18%, transparent 18.1%),
+              repeating-conic-gradient(rgba(255,255,255,.03) 0deg 2deg, transparent 2deg 4deg),
+              radial-gradient(circle at center, #1a1a1a 0%, #0a0a0a 100%);
+  animation: spin 20s linear infinite;
+  position: relative; flex-shrink: 0; margin: 0 auto;
+}
+.vinyl-label {
+  position: absolute; inset: 50%; transform: translate(-50%,-50%);
+  width: 36%; height: 36%; border-radius: 50%;
+  background: linear-gradient(135deg, var(--green) 0%, var(--espresso) 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.vl-t { font-family: 'DM Mono', monospace; font-size: .42em; color: var(--amber); letter-spacing: .1em; text-align: center; }
+.vl-x { font-family: 'Playfair Display', serif; font-size: .52em; color: var(--white); font-weight: 700; }
+.vinyl-hole { position: absolute; inset: 50%; transform: translate(-50%,-50%); width: 6%; height: 6%; border-radius: 50%; background: var(--black); }
+
+/* ── SLIDE BACKGROUNDS ── */
+#s1 { background: var(--espresso); }
+#s2 { background: var(--black); }
+#s3 { background: var(--espresso); }
+#s4 { background: var(--black); }
+#s5 { background: var(--espresso); }
+#s6 { background: var(--black); }
+#s7 { background: var(--espresso); }
+
+/* ── MOBILE ── */
+@media (max-width: 720px) {
+  .slide-tabs { display: none; }
+  .topbar { padding: .75rem 1rem; }
+  .slide-body { padding: 5rem 1.2rem 3rem; }
+  .cover-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .vinyl-disc { width: 180px; height: 180px; order: -1; }
+  .two-col, .three-col, .four-col { grid-template-columns: 1fr; }
+  .val-methods { grid-template-columns: 1fr; }
+  .map-wrap { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 40 40" fill="none">
+      <circle cx="20" cy="20" r="19" fill="#1A0E06" stroke="#C8922A" stroke-width="1.2"/>
+      <circle cx="20" cy="20" r="12" fill="none" stroke="rgba(200,146,42,.3)" stroke-width="1"/>
+      <circle cx="20" cy="20" r="6" fill="none" stroke="rgba(200,146,42,.3)" stroke-width="1"/>
+      <circle cx="20" cy="20" r="2.2" fill="#C8922A"/>
+    </svg>
+    <span class="logo-text">Tower Vinyl × Starbucks</span>
+  </div>
+  <div class="slide-tabs" id="tabBar"></div>
+  <div class="nav-arrows">
+    <button class="arrow-btn" id="btnPrev" onclick="go(-1)">&#8592;</button>
+    <button class="arrow-btn" id="btnNext" onclick="go(1)">&#8594;</button>
+  </div>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+<div class="slide-counter" id="sCount"></div>
+
+<!-- ══ SLIDE 0: COVER ══ -->
+<div class="slide active" id="s0">
+  <div class="cover-inner">
+    <div>
+      <p class="cover-eyebrow">2025 跨界聯名提案簡報</p>
+      <h1 class="cover-title">讓音樂<br>重新<em>被聆聽</em></h1>
+      <p class="cover-sub">Tower Vinyl 與星巴克的跨界合作提案——在咖啡香氣中重建實體音樂的溫度，讓每一杯咖啡都有一張唱片相伴，重新點燃屬於場域的文化交流。</p>
+      <div class="cover-meta">
+        <span class="meta-pill">提案方：Tower Vinyl</span>
+        <span class="meta-pill">合作對象：Starbucks Taiwan</span>
+        <span class="meta-pill">機密文件 · 2025</span>
+      </div>
+      <div class="cover-cta">
+        <button class="btn-start" onclick="go(1)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+          開始播放
+        </button>
+      </div>
+    </div>
+    <div class="vinyl-wrap">
+      <div class="vinyl-disc">
+        <div class="vinyl-label">
+          <span class="vl-t">TOWER</span>
+          <span class="vl-x">×</span>
+          <span class="vl-t">SBUX</span>
+        </div>
+        <div class="vinyl-hole"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 1: INDUSTRY CHALLENGE ══ -->
+<div class="slide" id="s1">
+  <div class="slide-body">
+    <p class="eyebrow">01 — 業界的挑戰</p>
+    <h2 class="slide-title">The Industry Challenge</h2>
+    <p class="slide-lead">串流時代徹底改寫了音樂消費的遊戲規則——人們從未如此方便地聽到任何音樂，但也從未如此孤立地聆聽。它帶走的不只是唱片銷量，而是人們圍繞音樂相互交流、探索、推薦的那個場域。</p>
+
+    <div class="three-col" style="margin-bottom:1.8rem;">
+      <div class="card">
+        <div class="card-num">01</div>
+        <h3>🏚️ 實體音樂場域的大規模崩解</h3>
+        <p>全球實體唱片行在過去十五年間銳減逾六成。美國在 2000 年代初有近 5,000 家 Tower Records 門市，2006 年全面倒閉。台灣玫瑰唱片、大眾唱片相繼消失，留下的是發燒友小眾市場與大型百貨內的縮水唱片專區。</p>
+      </div>
+      <div class="card">
+        <div class="card-num">02</div>
+        <h3>🎧 串流的便利與隔離並存</h3>
+        <p>Spotify 月活躍用戶超過 6 億，台灣串流滲透率達 78%。音樂觸手可及，卻成為個人耳機裡的孤獨體驗。串流演算法雖然精準，卻讓人失去了「在唱片行與陌生人討論一張專輯」的偶然相遇。</p>
+      </div>
+      <div class="card">
+        <div class="card-num">03</div>
+        <h3>📀 黑膠逆勢成長的文化訊號</h3>
+        <p>2023 年全球黑膠銷售額達 12 億美元，連續 17 年成長，且主要購買族群為 18–34 歲年輕人——他們從未經歷黑膠黃金年代，卻主動選擇擁有它。這是對「擁有感」與「儀式感」的強烈渴望。</p>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div><div class="stat-num">17</div><div class="stat-label">年連續成長<br>（全球黑膠市場）</div></div>
+      <div><div class="stat-num">$12B</div><div class="stat-label">2023 全球黑膠<br>年銷售額（USD）</div></div>
+      <div><div class="stat-num">60%</div><div class="stat-label">十五年間<br>唱片行消失比例</div></div>
+      <div><div class="stat-num">78%</div><div class="stat-label">台灣音樂串流<br>市場滲透率</div></div>
+      <div><div class="stat-num">35M+</div><div class="stat-label">星巴克每週<br>全球到店人次</div></div>
+    </div>
+
+    <div class="callout">
+      <h4>為什麼這個問題值得被解決？</h4>
+      <p>這不是對黑膠或實體音樂的浪漫懷舊，而是一個有數據支撐的市場空白。消費者有需求，有消費力，有意願——缺少的只是一個讓他們進入實體音樂世界的<strong style="color:var(--amber)">低門檻場景</strong>。星巴克就是那個場景。</p>
+    </div>
+
+    <div class="callout green">
+      <h4>潛在商業機會</h4>
+      <p>對 Tower Vinyl：觸及原本進不了唱片行的大眾消費者，擴展品牌觸及與銷售管道。對星巴克：深化「第三空間」的文化差異化，提升客單價與停留時間，鞏固忠誠顧客黏著度。對消費者：在熟悉的日常場景中，重新發現黑膠音樂的儀式感與社群歸屬。雙品牌聯名本身亦具備高話題性，預估帶動社群自然擴散與大量媒體曝光。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 2: PROBLEM STATEMENT — AUDIENCE ══ -->
+<div class="slide" id="s2">
+  <div class="slide-body">
+    <p class="eyebrow">02 — 清晰的問題陳述</p>
+    <h2 class="slide-title">目標受眾與痛點分析</h2>
+    <p class="slide-lead">我們鎖定三類有高度重疊性的受眾群體——他們各自懷抱不同的動機進入星巴克，卻都有機會在同一個體驗中找到共鳴。</p>
+
+    <div class="three-col" style="margin-bottom:1.8rem;">
+      <div class="card">
+        <p class="tag">TARGET AUDIENCE A</p>
+        <h3>🎓 25–35 歲都市上班族</h3>
+        <p>每週至少 3 次星巴克，將咖啡館視為工作延伸場域。熟悉串流服務，但在某個週末午後曾想過「如果能擁有這張專輯就好了」。對品味與生活風格有高度意識，願意為有故事的商品付出溢價。消費能力充足，但缺乏入口。</p>
+      </div>
+      <div class="card">
+        <p class="tag">TARGET AUDIENCE B</p>
+        <h3>🎸 音樂愛好者與黑膠入門者</h3>
+        <p>對黑膠充滿好奇，但進入門檻讓他們卻步：「我該從哪一張開始？」、「買了之後萬一不喜歡怎麼辦？」他們需要一個可以試聽、瀏覽、被推薦的空間，而不是在網路上盲目下單。星巴克是他們已經熟悉的場所。</p>
+      </div>
+      <div class="card">
+        <p class="tag">TARGET AUDIENCE C</p>
+        <h3>☕ 星巴克忠誠顧客與品牌粉絲</h3>
+        <p>對星巴克聯名周邊有強烈消費意願（聯名杯、環保袋、城市馬克杯年年售罄）。他們不一定是音樂發燒友，但當星巴克推出一個「有質感」的音樂體驗，他們會買單。情境氛圍是他們購買決策的核心驅動力。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="section-hed">核心痛點</p>
+        <div class="pain-item">
+          <span class="pain-icon">📍</span>
+          <p><strong>無處試聽，購買門檻高：</strong>黑膠的魅力在於音質與封面藝術，但這兩件事都無法在購買前被充分體驗。消費者面對 800–2,500 元的唱片，往往選擇放棄。</p>
+        </div>
+        <div class="pain-item">
+          <span class="pain-icon">🏝️</span>
+          <p><strong>聆聽體驗的孤立化：</strong>串流是一個人耳機裡的旅程。實體音樂曾有的社群性——與朋友在唱片行爭論哪張專輯更好——幾乎不復存在。</p>
+        </div>
+        <div class="pain-item">
+          <span class="pain-icon">🚪</span>
+          <p><strong>文化場域的消失：</strong>唱片行不只是零售空間，它是一個「因為喜愛音樂而聚集的地方」。當這個場域消失，音樂愛好者失去了物理上的歸屬感。</p>
+        </div>
+        <div class="pain-item">
+          <span class="pain-icon">✨</span>
+          <p><strong>儀式感的飢渴：</strong>按下播放鍵 0.3 秒就能聽音樂，讓音樂失去了等待與期待。翻動黑膠封面、輕放唱針、等待第一個音符——這種儀式感是一種被壓抑的需求。</p>
+        </div>
+        <div class="pain-item">
+          <span class="pain-icon">🗺️</span>
+          <p><strong>缺乏音樂探索的引路人：</strong>串流演算法推薦的是你「可能喜歡」的，但沒有人告訴你「為什麼這張你一定要聽」。策展式的人工推薦場景幾乎消失。</p>
+        </div>
+      </div>
+      <div class="val-box">
+        <h3>如何驗證這些痛點確實存在，而非自我想像？</h3>
+        <div class="val-methods">
+          <div class="val-m">
+            <h4>🔍 市場數據驗證</h4>
+            <p>黑膠市場 17 年連續成長、主力買家為 18–34 歲年輕族群的數據，直接証明「擁有感需求」真實存在，而非少數人的偏好。</p>
+          </div>
+          <div class="val-m">
+            <h4>🗣️ 深度使用者訪談（30 人）</h4>
+            <p>針對目標受眾進行 1 對 1 訪談，核心問題：「你上一次在公共場所與人交流音樂是什麼時候？那個場景在哪裡發生的？」</p>
+          </div>
+          <div class="val-m">
+            <h4>📊 星巴克門市情境觀察</h4>
+            <p>進行兩週田野觀察，記錄顧客對背景音樂的自發性反應，並訪問門市員工「是否曾有顧客詢問播放中的歌曲資訊」。</p>
+          </div>
+          <div class="val-m">
+            <h4>🧪 快閃試聽實驗</h4>
+            <p>在一家合作獨立書店或咖啡館設置為期一週的臨時試聽專區，直接測量「試聽人次」與「實際購買轉換率」，用真實數據說話。</p>
+          </div>
+          <div class="val-m">
+            <h4>📱 社群傾聽分析</h4>
+            <p>分析 Instagram、PTT 及 Dcard 上「想買黑膠但不知道從哪裡開始」的相關貼文聲量，量化潛在入門需求的規模。</p>
+          </div>
+          <div class="val-m">
+            <h4>🏷️ 星巴克聯名歷史佐證</h4>
+            <p>引用過去星巴克聯名周邊商品的銷售數據（如城市馬克杯、與 Spotify 的合作紀錄），證明其顧客對「延伸體驗型商品」的消費意願。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 3: PRODUCT VISION ══ -->
+<div class="slide" id="s3">
+  <div class="slide-body">
+    <p class="eyebrow">03 — 產品介紹 · 願景</p>
+    <h2 class="slide-title">產品願景與核心亮點</h2>
+
+    <div class="vision-quote">
+      「不是把唱片擺進咖啡館，而是讓咖啡館成為一個你可以與音樂相遇的地方。每一杯咖啡都有一張唱片的靈魂——你點了今天的飲品，今天的音樂也為你而播。」
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="section-hed">產品核心精神</p>
+        <div class="scenario">
+          <span class="scenario-icon">🎵</span>
+          <div>
+            <h4>「聽見就能擁有」</h4>
+            <p>門市播放的背景音樂即為當日推薦黑膠，顧客聽到喜歡的音樂，轉頭就能看到那張唱片的實體、翻閱封面、掃碼試聽完整曲目，當場決定是否帶回家。衝動到購買的距離，縮短到三步以內。</p>
+          </div>
+        </div>
+        <div class="scenario">
+          <span class="scenario-icon">☕</span>
+          <div>
+            <h4>「這杯咖啡配這張唱片」</h4>
+            <p>每一款飲品搭配一張精心策展的推薦唱片，形成飲食與音樂的搭配邏輯（如：Oat Latte × 慵懶週日爵士；Americano × 獨立搖滾精選），強化購買場景的記憶點與情感連結。</p>
+          </div>
+        </div>
+        <div class="scenario">
+          <span class="scenario-icon">👂</span>
+          <div>
+            <h4>「低壓力、可試聽、再決定」</h4>
+            <p>打破黑膠購買最大的心理障礙——「萬一不喜歡怎麼辦？」透過店內試聽站與 QR 碼串流預覽，讓顧客在沒有銷售壓力的環境下自主探索，再從容做出購買決定。</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="section-hed">三大差異化核心亮點</p>
+        <div class="callout" style="margin-bottom:.9rem;">
+          <h4>亮點 1｜場景即廣告</h4>
+          <p>傳統唱片行的廣告必須把消費者「拉進來」。我們的策略相反——消費者本來就在星巴克，音樂體驗找上他們。環境即媒體，氛圍即推薦，消費者在放鬆狀態下更容易產生購買意願。</p>
+        </div>
+        <div class="callout" style="margin-bottom:.9rem;">
+          <h4>亮點 2｜人工策展 vs. 演算法推薦</h4>
+          <p>Tower Vinyl 的選品能力是核心競爭力。每週由音樂編輯團隊精選 5–8 張主題唱片，提供串流平台無法給予的「有溫度的推薦」——不是「你可能喜歡」，而是「這個月你應該聽這張」。</p>
+        </div>
+        <div class="callout" style="margin-bottom:.9rem;">
+          <h4>亮點 3｜聯名稀缺性驅動社群擴散</h4>
+          <p>Tower Vinyl × Starbucks 限定聯名封套唱片，每週限量發售，僅在特定門市供應。稀缺感驅動 UGC（用戶自發拍照分享），聯名本身成為社群上的話題引爆點，預估觸及遠超廣告投放效益。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 4: MVP ══ -->
+<div class="slide" id="s4">
+  <div class="slide-body">
+    <p class="eyebrow">03 — 產品介紹 · MVP</p>
+    <h2 class="slide-title">最小可行產品（MVP）</h2>
+    <p class="slide-lead">MVP 的原則：以最低的資源驗證最核心的假設。我們的核心假設是：「當黑膠唱片被放置在星巴克的消費場景中，並配合試聽與飲品搭配機制，購買轉換率會顯著高於傳統唱片銷售管道。」</p>
+
+    <div style="overflow-x:auto; margin-bottom:1.8rem;">
+      <table class="feature-table">
+        <thead>
+          <tr>
+            <th>功能模組</th>
+            <th>具體實施方式</th>
+            <th>對應解決的痛點</th>
+            <th>驗證假設</th>
+            <th>狀態</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="feat-name">🎵 店內試聽專區</span></td>
+            <td>每家試點門市設 1–2 個試聽站，配備黑膠唱盤（Pro-Ject Entry Level）與耳機。每週更換精選唱片 5–8 張，由 Tower Vinyl 編輯策展。</td>
+            <td><span class="feat-pain">無處試聽 / 購買門檻高 / 缺乏探索入口</span></td>
+            <td>「能試聽會提高購買決心」</td>
+            <td><span class="feat-badge">MVP 核心</span></td>
+          </tr>
+          <tr>
+            <td><span class="feat-name">☕ 飲品 × 唱片搭配菜單</span></td>
+            <td>在點餐台旁設置「本週推薦」小卡，每款飲品搭配一張主題唱片推薦（附簡短介紹文字）。套餐組合享 9 折優惠。</td>
+            <td><span class="feat-pain">缺乏場景感 / 儀式感渴望 / 缺乏推薦引路人</span></td>
+            <td>「情境搭配能提升衝動購買率」</td>
+            <td><span class="feat-badge">MVP 核心</span></td>
+          </tr>
+          <tr>
+            <td><span class="feat-name">🔊 環境音樂聯動播放</span></td>
+            <td>門市背景音樂即為當週推薦黑膠的數位串流版本。唱片展示架旁設「正在播放：XXX 專輯」指示牌。顧客喜歡就能直接看到並購買。</td>
+            <td><span class="feat-pain">聆聽體驗孤立化 / 場域感消失</span></td>
+            <td>「聽見即興趣，展示即轉換」</td>
+            <td><span class="feat-badge">MVP 核心</span></td>
+          </tr>
+          <tr>
+            <td><span class="feat-name">📱 QR 碼音樂預覽卡</span></td>
+            <td>每張唱片展示卡附 QR 碼，掃碼可在 Spotify/Apple Music 試聽完整專輯。降低購買猶豫，讓不確定的顧客可以先「完整試聽再決定」。</td>
+            <td><span class="feat-pain">購買前資訊不足 / 門檻過高</span></td>
+            <td>「提供串流預覽能縮短決策時間」</td>
+            <td><span class="feat-badge">MVP 輔助</span></td>
+          </tr>
+          <tr>
+            <td><span class="feat-name">🏷️ 聯名限定外封</span></td>
+            <td>部分精選唱片推出 Tower × Starbucks 聯名設計外封，限定試點門市銷售，每週限量 30 張。強化收藏價值與社群分享誘因。</td>
+            <td><span class="feat-pain">缺乏購買特殊誘因 / 社群分享動機不足</span></td>
+            <td>「稀缺聯名能驅動主動分享」</td>
+            <td><span class="feat-badge p2">Phase 2</span></td>
+          </tr>
+          <tr>
+            <td><span class="feat-name">📖 店員推薦卡計劃</span></td>
+            <td>招募 2–3 名對音樂有熱情的星巴克夥伴，每月輪流撰寫一張「夥伴推薦語」小卡，附在唱片展示旁，提供真人推薦的溫度感。</td>
+            <td><span class="feat-pain">缺乏有溫度的推薦引路人</span></td>
+            <td>「真人推薦能建立信任與場景感」</td>
+            <td><span class="feat-badge p2">Phase 2</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <h4>MVP 範疇限制（刻意不做的事）</h4>
+      <p>MVP 階段<strong style="color:var(--amber)">不</strong>開發專屬 App、<strong style="color:var(--amber)">不</strong>建立會員積點系統、<strong style="color:var(--amber)">不</strong>擴展至全台門市——目標是用最低成本在 3 家試點門市驗證核心商業假設，數據支撐後再議擴展規模。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 5: DIFFERENTIATION ══ -->
+<div class="slide" id="s5">
+  <div class="slide-body">
+    <p class="eyebrow">03 — 產品介紹 · 差異化</p>
+    <h2 class="slide-title">市場定位與差異化</h2>
+    <p class="slide-lead">橫軸：消費場景的大眾可及性（從小眾到全民日常）｜縱軸：音樂體驗的沉浸深度（從被動聆聽到主動擁有）</p>
+
+    <div class="two-col" style="align-items:start;">
+      <div class="map-container">
+        <div class="map-axis-h"></div>
+        <div class="map-axis-v"></div>
+        <span class="map-lbl" style="top:.5rem;left:50%;transform:translateX(-50%)">高沉浸體驗</span>
+        <span class="map-lbl" style="bottom:.5rem;left:50%;transform:translateX(-50%)">低沉浸體驗</span>
+        <span class="map-lbl" style="left:.4rem;top:50%;transform:translateY(-50%) rotate(-90deg)">小眾可及</span>
+        <span class="map-lbl" style="right:.4rem;top:50%;transform:translateY(-50%) rotate(90deg)">大眾可及</span>
+
+        <div class="map-dot hero" style="left:71%;top:26%;"></div>
+        <div class="dot-lbl hero" style="left:71%;top:26%;">Tower × SBUX ★</div>
+
+        <div class="map-dot other" style="left:20%;top:22%;"></div>
+        <div class="dot-lbl" style="left:20%;top:22%;">獨立唱片行</div>
+
+        <div class="map-dot other" style="left:84%;top:70%;"></div>
+        <div class="dot-lbl" style="left:84%;top:70%;">Spotify</div>
+
+        <div class="map-dot other" style="left:78%;top:75%;"></div>
+        <div class="dot-lbl" style="left:78%;top:75%;">Apple Music</div>
+
+        <div class="map-dot other" style="left:18%;top:14%;"></div>
+        <div class="dot-lbl" style="left:18%;top:14%;">演唱會 / 音樂節</div>
+
+        <div class="map-dot other" style="left:63%;top:60%;"></div>
+        <div class="dot-lbl" style="left:63%;top:60%;">一般咖啡館</div>
+
+        <div class="map-dot other" style="left:38%;top:35%;"></div>
+        <div class="dot-lbl" style="left:38%;top:35%;">誠品音樂</div>
+
+        <div class="map-dot other" style="left:55%;top:45%;"></div>
+        <div class="dot-lbl" style="left:55%;top:45%;">大型唱片專區</div>
+      </div>
+
+      <div>
+        <p class="section-hed">我們佔據的是市場空白</p>
+        <div class="pain-item" style="border-left-color:var(--amber);margin-bottom:.6rem;">
+          <span class="pain-icon">🎯</span>
+          <p><strong>唯一「高可及 × 高沉浸」象限：</strong>串流平台大眾可及，但沉浸深度低（被動聆聽）。獨立唱片行沉浸度高，但可及性低（需主動造訪）。我們同時達到兩個維度的高點。</p>
+        </div>
+        <div class="pain-item" style="border-left-color:var(--amber);margin-bottom:.6rem;">
+          <span class="pain-icon">🛡️</span>
+          <p><strong>難以複製的組合壁壘：</strong>Tower Vinyl 的音樂選品專業 + 星巴克的全台門市密度與品牌信任，是任何單一競爭者都無法在短期內複製的組合。</p>
+        </div>
+        <div class="pain-item" style="border-left-color:var(--amber);margin-bottom:.6rem;">
+          <span class="pain-icon">🌀</span>
+          <p><strong>場景驅動的購買飛輪：</strong>顧客喝咖啡 → 聽到喜歡的音樂 → 試聽、瀏覽 → 購買 → 帶回家播放 → 下次再來消費——形成正向循環，兩個品牌互相賦能。</p>
+        </div>
+        <div class="pain-item" style="border-left-color:var(--amber);">
+          <span class="pain-icon">📣</span>
+          <p><strong>話題性自帶傳播力：</strong>在 IG 上看到「我在星巴克買了一張黑膠」的貼文，比任何廣告都更有說服力。聯名本身就是最好的內容。</p>
+        </div>
+
+        <div class="divrow"></div>
+        <p class="section-hed" style="margin-bottom:.6rem;">功能比較表</p>
+        <table style="width:100%;font-size:.78rem;border-collapse:collapse;">
+          <tr style="border-bottom:1px solid rgba(200,146,42,.15);">
+            <td style="padding:.45rem .5rem;color:var(--muted);">功能</td>
+            <td style="padding:.45rem;text-align:center;color:var(--amber);font-family:'DM Mono',monospace;font-size:.65rem;">Tower×SBUX</td>
+            <td style="padding:.45rem;text-align:center;color:var(--muted);font-family:'DM Mono',monospace;font-size:.65rem;">唱片行</td>
+            <td style="padding:.45rem;text-align:center;color:var(--muted);font-family:'DM Mono',monospace;font-size:.65rem;">串流</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,.04);">
+            <td style="padding:.42rem .5rem;color:var(--cream);">實體試聽體驗</td>
+            <td style="text-align:center;color:var(--amber);">✓</td>
+            <td style="text-align:center;color:var(--green-light);">✓</td>
+            <td style="text-align:center;color:var(--muted);">—</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,.04);">
+            <td style="padding:.42rem .5rem;color:var(--cream);">大眾日常可及性</td>
+            <td style="text-align:center;color:var(--amber);">✓</td>
+            <td style="text-align:center;color:var(--muted);">—</td>
+            <td style="text-align:center;color:var(--green-light);">✓</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,.04);">
+            <td style="padding:.42rem .5rem;color:var(--cream);">人工策展推薦</td>
+            <td style="text-align:center;color:var(--amber);">✓</td>
+            <td style="text-align:center;color:var(--green-light);">✓</td>
+            <td style="text-align:center;color:var(--muted);">△ 演算法</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,.04);">
+            <td style="padding:.42rem .5rem;color:var(--cream);">餐飲場景融合</td>
+            <td style="text-align:center;color:var(--amber);">✓</td>
+            <td style="text-align:center;color:var(--muted);">—</td>
+            <td style="text-align:center;color:var(--muted);">—</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,.04);">
+            <td style="padding:.42rem .5rem;color:var(--cream);">聯名稀缺話題性</td>
+            <td style="text-align:center;color:var(--amber);">✓</td>
+            <td style="text-align:center;color:var(--muted);">—</td>
+            <td style="text-align:center;color:var(--muted);">—</td>
+          </tr>
+          <tr>
+            <td style="padding:.42rem .5rem;color:var(--cream);">實體擁有感</td>
+            <td style="text-align:center;color:var(--amber);">✓</td>
+            <td style="text-align:center;color:var(--green-light);">✓</td>
+            <td style="text-align:center;color:var(--muted);">—</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 6: TESTING ══ -->
+<div class="slide" id="s6">
+  <div class="slide-body">
+    <p class="eyebrow">03 — 產品介紹 · 測試計劃</p>
+    <h2 class="slide-title">如何測試市場對 MVP 的反應？</h2>
+    <p class="slide-lead">我們採用「小範圍 → 數據驗證 → 規模擴展」的三段式測試策略，確保每一分資源都花在被數據支撐的決策上。</p>
+
+    <div class="two-col" style="margin-bottom:1.8rem;">
+      <div>
+        <p class="section-hed">試點選址策略</p>
+        <div class="callout" style="margin-bottom:.9rem;">
+          <h4>選定 3 家台北試點門市</h4>
+          <p>信義區旗艦店（高流量、商務客群）、大安區門市（文青族群聚集、週末人流高）、中山區門市（觀光客 + 在地混合客群）。三種客群類型，覆蓋我們的三類目標受眾，讓數據具備代表性。</p>
+        </div>
+        <div class="callout green">
+          <h4>對照組設計：A/B 測試</h4>
+          <p>上述 3 家門市為「實驗組」（設置試聽區 + 飲品搭配機制），另選 3 家相近規模的門市作為「對照組」（僅陳列唱片，無試聽區）。直接比對轉換率差異，確保數據可信。</p>
+        </div>
+      </div>
+      <div>
+        <p class="section-hed">執行時間軸（8 週）</p>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-time">Week 1–2</div>
+            <div class="tl-line"></div>
+            <div class="tl-content">
+              <h4>場地布置與員工培訓</h4>
+              <p>安裝試聽設備、設計陳列展示、培訓門市夥伴音樂知識與推薦話術，確保體驗一致性。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Week 3</div>
+            <div class="tl-line"></div>
+            <div class="tl-content">
+              <h4>軟啟動（Soft Launch）</h4>
+              <p>不做公開宣傳，僅透過門市現場吸引自然到訪顧客，測試「無廣告投放」情況下的自然轉換率。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Week 4–5</div>
+            <div class="tl-line"></div>
+            <div class="tl-content">
+              <h4>社群預熱與 PR 觸發</h4>
+              <p>邀請 5–10 位音樂相關 KOL 到訪體驗，釋出第一波社群內容，觀測自然擴散速度與媒體興趣。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Week 6–7</div>
+            <div class="tl-line"></div>
+            <div class="tl-content">
+              <h4>數據密集收集期</h4>
+              <p>每日記錄試聽次數、銷售量、QR 碼掃描次數、顧客停留時間。同步收集問卷回饋（收據 QR 碼）。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Week 8</div>
+            <div class="tl-line"></div>
+            <div class="tl-content">
+              <h4>數據彙整與決策報告</h4>
+              <p>產出完整實驗報告，依據成功指標達成情況，決定是否進入第二階段全台擴展。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="callout">
+        <h4>量化數據收集</h4>
+        <p>每日試聽次數 / 唱片翻閱次數 / 套餐購買組合比率 / QR 掃碼次數 / 各時段銷售分布 / 實驗組 vs 對照組銷售量對比</p>
+      </div>
+      <div class="callout">
+        <h4>質化反饋收集</h4>
+        <p>收據 QR 問卷（滿意度、下次意願）/ 社群媒體情緒分析 / 門市夥伴每日觀察日誌 / 主動訪問到訪顧客（每週 10 人）</p>
+      </div>
+      <div class="callout green">
+        <h4>社群聲量監測</h4>
+        <p>#TowerXStarbucks 標籤自然貼文數 / UGC 照片數量與情緒 / 媒體報導數量 / KOL 內容觸及數</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 7: SUCCESS METRICS ══ -->
+<div class="slide" id="s7">
+  <div class="slide-body">
+    <p class="eyebrow">03 — 產品介紹 · 成功指標</p>
+    <h2 class="slide-title">如何界定 MVP 是否成功？</h2>
+    <p class="slide-lead">成功指標分為「必須達到」（Go / No-Go 門檻）與「加分指標」（驗證更大潛力）。任何一個 Go 指標未達標，我們將調整策略而非直接擴展。</p>
+
+    <div style="margin-bottom:1.8rem;">
+      <p class="section-hed" style="margin-bottom:1rem;">Go / No-Go 核心指標（全部必須達到）</p>
+      <div class="four-col">
+        <div class="kpi-card">
+          <div class="kpi-num">≥ 8%</div>
+          <div class="kpi-label">試聽轉購買率<br><span style="font-size:.65rem;color:rgba(138,127,114,.7);">每 100 次試聽 → 8 張銷售</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">≥ 15%</div>
+          <div class="kpi-label">套餐附購率<br><span style="font-size:.65rem;color:rgba(138,127,114,.7);">買飲品同時購碟比例</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">NPS 40+</div>
+          <div class="kpi-label">顧客體驗淨推薦值<br><span style="font-size:.65rem;color:rgba(138,127,114,.7);">健康品牌的基本門檻</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">+12%</div>
+          <div class="kpi-label">顧客停留時間增幅<br><span style="font-size:.65rem;color:rgba(138,127,114,.7);">對照組同期比較</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:1.8rem;">
+      <div class="metric-box">
+        <h3>加分指標（驗證擴展潛力）</h3>
+        <div class="metric-item"><p><strong>媒體曝光 × 3：</strong>聯名發布後一個月內的自然媒體報導量，達同期一般品牌活動的三倍以上。</p></div>
+        <div class="metric-item"><p><strong>300 張 / 30 天：</strong>三家試點門市合計，首批庫存 300 張黑膠在 30 天內售罄。</p></div>
+        <div class="metric-item"><p><strong>社群 UGC ≥ 200 篇：</strong>八週內顧客自發貼出與體驗相關的 IG / Facebook 內容達 200 篇以上。</p></div>
+        <div class="metric-item"><p><strong>重複購買率 ≥ 20%：</strong>首次購買者中，有 20% 在八週內再次到訪並購買新一週的推薦唱片。</p></div>
+        <div class="metric-item"><p><strong>QR 掃碼率 ≥ 40%：</strong>拿起唱片瀏覽的顧客中，有 40% 主動掃碼試聽，代表主動探索意願強烈。</p></div>
+      </div>
+      <div class="metric-box">
+        <h3>成功後的規模擴展計劃</h3>
+        <div class="metric-item"><p><strong>第 1 年：</strong>依試點數據調整選品策略與空間設計，將成功模式複製至全台 10 家精選門市。</p></div>
+        <div class="metric-item"><p><strong>第 2 年：</strong>推出季節性主題唱片組合（春日輕爵士 / 夏日電子 / 秋日民謠 / 冬日古典），與星巴克季節性飲品深度聯動。</p></div>
+        <div class="metric-item"><p><strong>第 2 年：</strong>發展 Tower Vinyl × Starbucks 常設聯名封套產品線，每月推出 2 張限量版，建立收藏社群。</p></div>
+        <div class="metric-item"><p><strong>第 3 年：</strong>在高流量旗艦門市舉辦月度黑膠試聽會、獨立樂手現場演出，將場域從「購買空間」升級為「音樂社群據點」。</p></div>
+        <div class="metric-item"><p><strong>長期願景：</strong>成為台灣第一個將實體音樂體驗系統性帶入日常消費場景的聯名品牌模式，並探索授權至其他城市複製。</p></div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <h4>結語：這不只是一個聯名企劃，而是一個文化實驗</h4>
+      <p>我們相信，當音樂回到一個可以被聆聽、被觸摸、被討論的空間，它就重新有了讓人相遇的力量。Tower Vinyl × Starbucks，不是在賣唱片，而是在賣一個我們都曾經失去、又迫切想要找回的體驗。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const LABELS = ['封面','產業挑戰','受眾 & 痛點','產品願景','MVP 功能','市場差異化','測試計劃','成功指標'];
+const total = 8;
+let cur = 0;
+
+function buildTabs() {
+  const bar = document.getElementById('tabBar');
+  LABELS.forEach((lbl, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    b.textContent = lbl;
+    b.onclick = () => goTo(i);
+    bar.appendChild(b);
+  });
+}
+
+function goTo(next) {
+  if (next < 0 || next >= total) return;
+  const slides = document.querySelectorAll('.slide');
+  const tabs = document.querySelectorAll('.tab-btn');
+  slides[cur].classList.remove('active');
+  if (next > cur) slides[cur].classList.add('exit-left');
+  const prev = cur;
+  cur = next;
+  setTimeout(() => slides[prev].classList.remove('exit-left'), 460);
+  slides[cur].classList.add('active');
+  slides[cur].scrollTop = 0;
+  tabs.forEach((t, i) => t.classList.toggle('active', i === cur));
+  document.getElementById('btnPrev').disabled = cur === 0;
+  document.getElementById('btnNext').disabled = cur === total - 1;
+  document.getElementById('pFill').style.width = (cur / (total - 1) * 100) + '%';
+  document.getElementById('sCount').textContent = (cur + 1) + ' / ' + total;
+}
+
+function go(dir) { goTo(cur + dir); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+
+buildTabs();
+goTo(0);
+</script>
+</body>
+</html>
